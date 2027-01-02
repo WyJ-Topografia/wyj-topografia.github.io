@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Panel de avance GPR</title>
+<meta name="description" content="Avance de levantamientos con georradar. Acceso con código personal."><meta name="robots" content="noindex"><meta name="theme-color" content="#01122d"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icono-192.png"><link rel="apple-touch-icon" href="icono-192.png"><meta name="apple-mobile-web-app-title" content="Panel GPR"><meta name="apple-mobile-web-app-capable" content="yes">
+<style>*{box-sizing:border-box}html,body{height:100%;margin:0;background:#01122d;color:#eef3fb;font:16px/1.45 "Segoe UI",system-ui,sans-serif}body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}[hidden]{display:none!important}
+iframe{width:100%;height:100%;border:0;display:block}#esp{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:24px;background:#01122d}#esp img{width:84px;height:84px;border-radius:18px}#esp p{margin:0;color:#afc0da;max-width:34ch}
+button{font:inherit;font-weight:600;min-height:46px;padding:8px 18px;border-radius:8px;border:1px solid #d28033;background:#d28033;color:#01122d;cursor:pointer}button.s{background:none;color:#eef3fb;border-color:#4d6694}:focus-visible{outline:3px solid #5fb0e8;outline-offset:2px}
+dialog{border:1px solid #234377;border-radius:12px;background:#0a2149;color:#eef3fb;padding:20px;width:min(400px,calc(100% - 32px))}dialog::backdrop{background:#01122dcc}dialog h1{font-size:20px;margin:0 0 8px}dialog p,dialog ol{margin:0 0 14px}dialog ol{padding-left:22px}.b{display:flex;gap:10px;flex-wrap:wrap}.b button{flex:1 1 130px}</style></head><body>
+<iframe id="p" title="Panel de avance GPR" allow="clipboard-write"></iframe>
+<div id="esp"><img src="icono-192.png" alt=""><b>Panel de avance GPR</b><p id="em" role="status">Abriendo…</p><button id="re" hidden>Reintentar</button></div>
+<dialog id="d" aria-labelledby="dt"><h1 id="dt">Descargar app</h1><div id="dx"></div><div class="b"><button id="si">Instalar</button><button id="no" class="s">Cerrar</button></div></dialog>
+<script>(()=>{'use strict';const PANEL='https://script.google.com/macros/s/AKfycbwVwRghXpw0goyEuF-iheEnKXROmQLnrw-RiJfW4vo3wMRrx3PK59Yt4e71-d_f1j42/exec?app=1',K='panel-gpr-codigo',$=i=>document.getElementById(i),F=$('p');let inst=null,dentro=null,org='',t=0;
+const app=()=>matchMedia('(display-mode:standalone)').matches||navigator.standalone===true,lee=()=>{try{return localStorage.getItem(K)||''}catch{return''}},pon=c=>{try{c?localStorage.setItem(K,c):localStorage.removeItem(K)}catch{}};
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(console.warn);
+const abre=()=>{$('esp').hidden=false;$('re').hidden=true;$('em').textContent='Abriendo…';F.src=PANEL;clearTimeout(t);t=setTimeout(()=>{$('em').textContent=navigator.onLine?'El Panel está tardando en responder.':'No hay internet. El Panel necesita conexión.';$('re').hidden=false},25000)};
+const dile=o=>dentro&&dentro.postMessage({panelgpr:1,...o},org);
+// Solo se conversa con la página del Panel, que Google sirve desde googleusercontent.com dentro de nuestro marco
+const mio=w=>{try{for(let i=0;i<4&&w&&w!==window;i++){if(w===F.contentWindow)return true;w=w.parent}}catch{}return false};
+addEventListener('message',e=>{const m=e.data;if(!m||m.panelgpr!==1||!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin)||!mio(e.source))return;
+ if(m.listo){dentro=e.source;org=e.origin;clearTimeout(t);$('esp').hidden=true;dile({cod:lee(),inst:app()})}
+ if(typeof m.guarda=='string'&&/^[A-Z0-9]{0,20}$/.test(m.guarda))pon(m.guarda);if(m.instala)pide()});
+const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
+function pide(){$('si').hidden=!inst;$('dx').innerHTML=inst?'<p>El Panel queda con su ícono, junto a tus otras apps.</p>':ios?'<ol><li>Abre esta página en Safari.</li><li>Toca <b>Compartir</b>.</li><li>Elige <b>Agregar a inicio</b> y <b>Agregar</b>.</li></ol>':'<p>Abre esta página en Chrome. En el menú ⋮ elige <b>Agregar a la pantalla principal</b> y luego <b>Instalar</b>. En el computador, usa el ícono de instalar de la barra de direcciones.</p><p>Si ya la instalaste, ábrela desde su ícono.</p>';if(!$('d').open)$('d').showModal()}
+let quiere=/[?&]instalar/.test(location.search)&&!app();
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e;if($('d').open)pide()});
+addEventListener('appinstalled',()=>{inst=null;dile({inst:true});if($('d').open)$('d').close()});
+$('si').onclick=async()=>{const i=inst;inst=null;$('d').close();if(i){i.prompt();await i.userChoice.catch(()=>0)}};$('no').onclick=()=>$('d').close();$('re').onclick=abre;addEventListener('online',()=>{if(!$('re').hidden)abre()});
+abre();if(quiere)pide()})()</script></body></html>

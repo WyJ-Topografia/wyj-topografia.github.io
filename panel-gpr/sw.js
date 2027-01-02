@@ -1,0 +1,4 @@
+// Panel de avance GPR (c) 2026 Wilson Zelada. No guarda datos: el Panel siempre se lee de internet.
+self.addEventListener('install',()=>self.skipWaiting());
+self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
+self.addEventListener('fetch',e=>{if(e.request.mode=='navigate')e.respondWith(fetch(e.request).catch(()=>new Response('<!DOCTYPE html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Panel de avance GPR</title><body style="margin:0;min-height:100vh;display:grid;place-content:center;gap:14px;text-align:center;background:#01122d;color:#eef3fb;font:16px system-ui"><p>No hay internet. El Panel necesita conexión.</p><button style="font:inherit;padding:12px" onclick="location.reload()">Reintentar</button></body></html>',{headers:{'content-type':'text/html;charset=utf-8'}})))});
